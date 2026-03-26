@@ -368,20 +368,31 @@ export default class extends Controller {
 
     const list = this.tocListTarget
     list.innerHTML = ""
+    const currentChapterIndex = this.getCurrentChapterIndex()
 
-    this.toc.forEach((entry) => {
+    this.toc.forEach((entry, i) => {
+      const nextPosition = i < this.toc.length - 1 ? this.toc[i + 1].position : this.totalWords
+      const chapterWords = nextPosition - entry.position
+      const readTime = this.formatDuration(chapterWords / this.wpm)
+
       const li = document.createElement("li")
       const button = document.createElement("button")
-      button.textContent = entry.title
-      button.className = "w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-800 hover:text-white cursor-pointer truncate"
+      button.className = "w-full text-left px-4 py-2 hover:bg-gray-800 cursor-pointer flex items-center justify-between gap-2"
 
-      // Highlight current chapter
-      const currentChapterIndex = this.getCurrentChapterIndex()
-      const entryIndex = this.toc.indexOf(entry)
-      if (entryIndex === currentChapterIndex) {
-        button.className += " bg-gray-800 text-white font-medium"
+      if (i === currentChapterIndex) {
+        button.className += " bg-gray-800"
       }
 
+      const titleSpan = document.createElement("span")
+      titleSpan.className = "text-sm truncate flex-1 " + (i === currentChapterIndex ? "text-white font-medium" : "text-gray-300")
+      titleSpan.textContent = entry.title
+
+      const timeSpan = document.createElement("span")
+      timeSpan.className = "text-xs text-gray-500 whitespace-nowrap flex-shrink-0"
+      timeSpan.textContent = readTime
+
+      button.appendChild(titleSpan)
+      button.appendChild(timeSpan)
       button.addEventListener("click", () => {
         this.jumpToPosition(entry.position)
         this.toggleToc()
