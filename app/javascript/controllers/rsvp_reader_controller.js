@@ -136,12 +136,8 @@ export default class extends Controller {
 
     if (item && typeof item === "object" && item.type === "pause") {
       this.pause()
-      const label = item.pause_type === "chapter" ? "Chapter Break" : "Section Break"
-      this.pauseIndicatorTarget.textContent = label
-      this.prefixTarget.textContent = ""
-      this.orpTarget.textContent = ""
-      this.suffixTarget.textContent = ""
       this.position++
+      this.showBreakScreen(item)
       return
     }
 
@@ -185,10 +181,43 @@ export default class extends Controller {
     if (localIndex >= 0 && localIndex < this.words.length) {
       const item = this.words[localIndex]
       if (typeof item === "string") {
+        this.hideBreakScreen()
         this.displayWord(item)
+      } else if (item && typeof item === "object" && item.type === "pause") {
+        this.showBreakScreen(item)
       }
     }
     this.updateProgress()
+  }
+
+  showBreakScreen(item) {
+    const label = item.pause_type === "chapter" ? "Chapter" : "Section"
+    const title = item.title || label
+
+    this.prefixTarget.textContent = ""
+    this.orpTarget.textContent = ""
+    this.suffixTarget.textContent = ""
+
+    this.pauseIndicatorTarget.innerHTML = ""
+    const labelSpan = document.createElement("span")
+    labelSpan.className = "text-gray-600 text-xs uppercase tracking-widest block mb-2"
+    labelSpan.textContent = label
+
+    const titleSpan = document.createElement("span")
+    titleSpan.className = "text-gray-300 text-xl block mb-3"
+    titleSpan.textContent = title
+
+    const hint = document.createElement("span")
+    hint.className = "text-gray-600 text-xs block"
+    hint.textContent = "Press Space to continue"
+
+    this.pauseIndicatorTarget.appendChild(labelSpan)
+    this.pauseIndicatorTarget.appendChild(titleSpan)
+    this.pauseIndicatorTarget.appendChild(hint)
+  }
+
+  hideBreakScreen() {
+    this.pauseIndicatorTarget.innerHTML = ""
   }
 
   getOrpIndex(word) {

@@ -21,17 +21,18 @@ class EpubParserService
         next unless item
         next unless item.media_type =~ /xhtml|html|xml/
 
-        words << { "type" => "pause", "pause_type" => "chapter" } if index > 0
-
         content = item.content.force_encoding("UTF-8")
         doc = Nokogiri::HTML(content)
         doc.css("script, style").remove
 
         heading = doc.at("h1") || doc.at("h2") || doc.at("h3")
         title = heading&.text&.strip.presence
-        if title
-          toc << { "title" => title, "position" => words.size }
+
+        if index > 0
+          words << { "type" => "pause", "pause_type" => "chapter", "title" => title }
         end
+
+        toc << { "title" => title || "Chapter #{index + 1}", "position" => words.size } if index == 0 || title
 
         extract_text(doc.at("body") || doc, words)
       end
@@ -51,7 +52,8 @@ class EpubParserService
         end
       elsif child.element?
         if child.name =~ /\Ah[1-6]\z/i
-          words << { "type" => "pause", "pause_type" => "section" }
+          section_title = child.text.strip.presence
+          words << { "type" => "pause", "pause_type" => "section", "title" => section_title }
         end
         extract_text(child, words)
       end
