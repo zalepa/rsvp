@@ -1,0 +1,36 @@
+<div class="w-full max-w-4xl mx-auto">
+  <% if notice = flash[:notice] %>
+    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-lg inline-block"><%= notice %></p>
+  <% end %>
+  <% if alert = flash[:alert] %>
+    <p class="py-2 px-3 bg-red-50 mb-5 text-red-500 font-medium rounded-lg inline-block"><%= alert %></p>
+  <% end %>
+
+  <div class="flex items-center justify-between mb-8">
+    <h1 class="font-bold text-3xl">Your Library</h1>
+    <div class="flex items-center gap-2">
+      <%= form_with url: settings_path, method: :patch, class: "flex items-center gap-2" do |form| %>
+        <%= form.label :default_wpm, "Default WPM:", class: "text-sm text-gray-500" %>
+        <%= form.number_field :default_wpm, value: Current.user.default_wpm, min: 100, max: 1000, step: 25, class: "w-20 text-sm rounded-md border border-gray-300 px-2 py-1 text-center" %>
+        <%= form.submit "Save", class: "rounded-md px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium cursor-pointer border border-gray-300" %>
+      <% end %>
+    </div>
+  </div>
+
+  <%= form_with url: books_path, method: :post, class: "mb-8 p-6 border-2 border-dashed border-gray-300 rounded-lg text-center" do |form| %>
+    <div class="flex items-center justify-center gap-4">
+      <%= form.file_field :epub_file, accept: ".epub,application/epub+zip", class: "text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 file:cursor-pointer" %>
+      <%= form.submit "Upload", class: "rounded-md px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer text-sm" %>
+    </div>
+  <% end %>
+
+  <% if @books.any? %>
+    <div class="grid gap-4">
+      <% @books.each do |book| %>
+        <%= render "book", book: book %>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-gray-500 text-center py-12">No books yet. Upload an ePub to get started.</p>
+  <% end %>
+</div>

@@ -1,0 +1,28 @@
+<div class="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm border border-gray-200">
+  <div class="flex-1 min-w-0">
+    <h2 class="font-semibold text-lg truncate"><%= book.title %></h2>
+    <p class="text-sm text-gray-500">
+      <%= book.author || "Unknown author" %>
+    </p>
+    <div class="mt-1 text-xs text-gray-400">
+      <% if book.processing? %>
+        <span class="text-amber-600 font-medium">Processing...</span>
+      <% elsif book.word_count&.positive? %>
+        <span><%= number_with_delimiter(book.word_count) %> words</span>
+        <span class="mx-1">&middot;</span>
+        <span><%= book.progress_percentage %>% read</span>
+        <span class="mx-1">&middot;</span>
+        <span><%= book.effective_wpm %> WPM</span>
+        <span class="mx-1">&middot;</span>
+        <span><%= book.remaining_read_time %> left</span>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3 ml-4">
+    <% unless book.processing? %>
+      <%= link_to "Read", book_path(book), class: "rounded-md px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium" %>
+    <% end %>
+    <%= button_to "Remove", book_path(book), method: :delete, class: "rounded-md px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 text-sm font-medium cursor-pointer", data: { turbo_confirm: "Remove this book?" } %>
+  </div>
+</div>
